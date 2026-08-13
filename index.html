@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meeting Minutes</title>
+<style>
+  :root {
+    --ink: #111110;
+    --paper: #fafaf9;
+    --muted: #78716c;
+    --line: #e7e5e4;
+    --accent: #ea580c;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font: 16px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  main { max-width: 640px; margin: 0 auto; padding: 48px 20px 96px; }
+  header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 28px; }
+  h1 { font-size: 22px; font-weight: 650; letter-spacing: -0.02em; }
+  button {
+    font: inherit; border: 0; background: none; cursor: pointer; color: var(--ink);
+  }
+  .btn {
+    background: var(--ink); color: var(--paper); border-radius: 999px;
+    padding: 8px 18px; font-size: 14px; font-weight: 500;
+  }
+  .btn:hover { background: var(--accent); }
+  .ghost { color: var(--muted); font-size: 14px; padding: 8px 10px; }
+  .ghost:hover { color: var(--ink); }
+  .danger:hover { color: #b91c1c; }
+  input, textarea {
+    font: inherit; color: inherit; width: 100%; border: 0; background: none; outline: none;
+  }
+  #search {
+    border-bottom: 1px solid var(--line); padding: 8px 2px; margin-bottom: 8px; font-size: 15px;
+  }
+  #search:focus { border-color: var(--ink); }
+
+  /* list */
+  .item {
+    display: flex; gap: 18px; align-items: baseline; width: 100%; text-align: left;
+    padding: 14px 2px; border-bottom: 1px solid var(--line);
+  }
+  .item:hover .t { color: var(--accent); }
+  .item .d { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .item .t { font-weight: 550; }
+  .item .a { color: var(--muted); font-size: 13px; margin-left: auto; white-space: nowrap; }
+  .empty { color: var(--muted); padding: 48px 0; text-align: center; font-size: 15px; }
+
+  /* editor */
+  #editor { display: none; }
+  #ed-title { font-size: 22px; font-weight: 650; letter-spacing: -0.02em; padding: 2px; }
+  .meta { display: flex; gap: 16px; margin: 10px 0 4px; color: var(--muted); font-size: 14px; }
+  .meta input { font-size: 14px; color: var(--muted); padding: 2px; }
+  .meta input:focus { color: var(--ink); }
+  #ed-date { width: 9.5em; }
+  #ed-notes {
+    min-height: 50vh; resize: vertical; padding: 12px 2px; margin-top: 12px;
+    border-top: 1px solid var(--line); line-height: 1.7;
+  }
+  .bar { display: flex; gap: 6px; align-items: center; margin-bottom: 24px; }
+  .bar .spacer { flex: 1; }
+  footer { margin-top: 40px; display: flex; gap: 6px; justify-content: center; }
+  footer button { font-size: 13px; }
+
+  @media print {
+    header, .bar, footer, #search { display: none !important; }
+    #ed-notes { border: 0; min-height: 0; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Meeting Minutes</h1>
+    <button class="btn" id="new">+ New</button>
+  </header>
+
+  <section id="list-view">
+    <input id="search" type="search" placeholder="Search…" autocomplete="off">
+    <div id="list"></div>
+  </section>
+
+  <section id="editor">
+    <div class="bar">
+      <button class="ghost" id="back">&larr; Back</button>
+      <span class="spacer"></span>
+      <button class="ghost danger" id="delete">Delete</button>
+      <button class="btn" id="save">Save</button>
+    </div>
+    <input id="ed-title" placeholder="Meeting title">
+    <div class="meta">
+      <input id="ed-date" type="date">
+      <input id="ed-attendees" placeholder="Attendees (comma-separated)">
+    </div>
+    <textarea id="ed-notes" placeholder="Notes…"></textarea>
+  </section>
+
+  <footer>
+    <button class="ghost" id="export">Export</button>
+    <button class="ghost" id="import">Import</button>
+    <input id="import-file" type="file" accept=".json" hidden>
+  </footer>
+</main>
+
+<script>
+const KEY = 'meeting-minutes';
+const $ = (id) => document.getElementById(id);
+let items = load();
+let openId = null;
+
+function load() {
+  try { return JSON.parse(localStorage.getItem(KEY)) || []; }
+  catch { return []; }
+}
+function persist() { localStorage.setItem(KEY, JSON.stringify(items)); }
+
+function fmtDate(iso) {
+  if (!iso) return '';
+  const [y, m, d] = iso.split('-');
+  return `${d}. ${m}. ${y}`;
+}
+
+function render() {
+  const q = $('search').value.trim().toLowerCase();
+  const shown = items
+    .filter(it => !q || (it.title + ' ' + it.attendees + ' ' + it.notes).toLowerCase().includes(q))
+    .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  $('list').innerHTML = '';
+  if (!shown.length) {
+    const p = document.createElement('p');
+    p.className = 'empty';
+    p.textContent = items.length ? 'No results.' : 'No meetings yet. Click “+ New”.';
+    $('list').append(p);
+    return;
+  }
+  for (const it of shown) {
+    const b = document.createElement('button');
+    b.className = 'item';
+    const d = document.createElement('span'); d.className = 'd'; d.textContent = fmtDate(it.date);
+    const t = document.createElement('span'); t.className = 't'; t.textContent = it.title || 'Untitled';
+    const a = document.createElement('span'); a.className = 'a'; a.textContent = it.attendees;
+    b.append(d, t, a);
+    b.onclick = () => open(it.id);
+    $('list').append(b);
+  }
+}
+
+function show(view) {
+  $('list-view').style.display = view === 'list' ? '' : 'none';
+  $('editor').style.display = view === 'editor' ? 'block' : 'none';
+  if (view === 'list') { openId = null; render(); }
+}
+
+function open(id) {
+  const it = items.find(x => x.id === id);
+  if (!it) return;
+  openId = id;
+  $('ed-title').value = it.title;
+  $('ed-date').value = it.date;
+  $('ed-attendees').value = it.attendees;
+  $('ed-notes').value = it.notes;
+  show('editor');
+}
+
+$('new').onclick = () => {
+  const it = {
+    id: Date.now().toString(36),
+    date: new Date().toISOString().slice(0, 10),
+    title: '', attendees: '', notes: '',
+  };
+  items.push(it);
+  persist();
+  open(it.id);
+  $('ed-title').focus();
+};
+
+$('save').onclick = () => {
+  const it = items.find(x => x.id === openId);
+  if (!it) return;
+  it.title = $('ed-title').value.trim();
+  it.date = $('ed-date').value;
+  it.attendees = $('ed-attendees').value.trim();
+  it.notes = $('ed-notes').value;
+  persist();
+  show('list');
+};
+
+$('back').onclick = () => show('list');
+
+$('delete').onclick = () => {
+  if (!confirm('Delete this meeting?')) return;
+  items = items.filter(x => x.id !== openId);
+  persist();
+  show('list');
+};
+
+$('search').oninput = render;
+
+$('export').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(items, null, 2)], { type: 'application/json' }));
+  a.download = `meeting-minutes-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+
+$('import').onclick = () => $('import-file').click();
+$('import-file').onchange = async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const incoming = JSON.parse(await file.text());
+    if (!Array.isArray(incoming)) throw new Error();
+    const byId = new Map(items.map(x => [x.id, x]));
+    for (const it of incoming) if (it && it.id) byId.set(it.id, it);
+    items = [...byId.values()];
+    persist();
+    render();
+  } catch {
+    alert('Not a valid export file.');
+  }
+  e.target.value = '';
+};
+
+render();
+</script>
+</body>
+</html>
