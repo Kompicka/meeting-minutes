@@ -11,6 +11,7 @@
     --muted: #78716c;
     --line: #e7e5e4;
     --accent: #ea580c;
+    --hover: #f5f5f4;
   }
   * { box-sizing: border-box; margin: 0; }
   body {
@@ -19,103 +20,157 @@
     font: 16px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
     -webkit-font-smoothing: antialiased;
   }
-  main { max-width: 640px; margin: 0 auto; padding: 48px 20px 96px; }
-  header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 28px; }
-  h1 { font-size: 22px; font-weight: 650; letter-spacing: -0.02em; }
-  button {
-    font: inherit; border: 0; background: none; cursor: pointer; color: var(--ink);
+  button { font: inherit; border: 0; background: none; cursor: pointer; color: var(--ink); }
+  input, textarea { font: inherit; color: inherit; width: 100%; border: 0; background: none; outline: none; }
+
+  #app { display: flex; min-height: 100vh; }
+
+  /* ---- sidebar ---- */
+  aside {
+    width: 280px; flex-shrink: 0;
+    border-right: 1px solid var(--line);
+    display: flex; flex-direction: column;
+    height: 100vh; position: sticky; top: 0;
   }
-  .btn {
+  .side-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 16px 10px;
+  }
+  .side-head h1 { font-size: 15px; font-weight: 650; letter-spacing: -0.01em; }
+  .new-btn {
     background: var(--ink); color: var(--paper); border-radius: 999px;
-    padding: 8px 18px; font-size: 14px; font-weight: 500;
+    padding: 4px 12px; font-size: 13px; font-weight: 500;
   }
-  .btn:hover { background: var(--accent); }
-  .ghost { color: var(--muted); font-size: 14px; padding: 8px 10px; }
+  .new-btn:hover { background: var(--accent); }
+  #search {
+    font-size: 14px; padding: 6px 16px 10px; border-bottom: 1px solid var(--line);
+  }
+  nav { overflow-y: auto; flex: 1; padding: 6px 0; }
+  .item {
+    display: block; width: 100%; text-align: left;
+    padding: 10px 16px; border-left: 2px solid transparent;
+  }
+  .item:hover { background: var(--hover); }
+  .item.active { border-left-color: var(--accent); background: var(--hover); }
+  .item .t {
+    font-size: 14px; font-weight: 550; line-height: 1.35;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .item.active .t { color: var(--accent); }
+  .item .d { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .side-foot {
+    border-top: 1px solid var(--line); padding: 8px 12px;
+    display: flex; gap: 4px;
+  }
+  .ghost { color: var(--muted); font-size: 12.5px; padding: 4px 6px; }
   .ghost:hover { color: var(--ink); }
   .danger:hover { color: #b91c1c; }
-  input, textarea {
-    font: inherit; color: inherit; width: 100%; border: 0; background: none; outline: none;
-  }
-  #search {
-    border-bottom: 1px solid var(--line); padding: 8px 2px; margin-bottom: 8px; font-size: 15px;
-  }
-  #search:focus { border-color: var(--ink); }
 
-  /* list */
-  .item {
-    display: flex; gap: 18px; align-items: baseline; width: 100%; text-align: left;
-    padding: 14px 2px; border-bottom: 1px solid var(--line);
-  }
-  .item:hover .t { color: var(--accent); }
-  .item .d { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .item .t { font-weight: 550; }
-  .item .a { color: var(--muted); font-size: 13px; margin-left: auto; white-space: nowrap; }
-  .empty { color: var(--muted); padding: 48px 0; text-align: center; font-size: 15px; }
-
-  /* editor */
+  /* ---- content ---- */
+  main { flex: 1; min-width: 0; }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 44px 32px 96px; }
+  #empty { color: var(--muted); text-align: center; padding-top: 38vh; font-size: 15px; }
   #editor { display: none; }
-  #ed-title { font-size: 22px; font-weight: 650; letter-spacing: -0.02em; padding: 2px; }
-  .meta { display: flex; gap: 16px; margin: 10px 0 4px; color: var(--muted); font-size: 14px; }
-  .meta input { font-size: 14px; color: var(--muted); padding: 2px; }
+  .bar { display: flex; gap: 6px; justify-content: flex-end; margin-bottom: 20px; }
+  .save-btn {
+    background: var(--ink); color: var(--paper); border-radius: 999px;
+    padding: 6px 16px; font-size: 13.5px; font-weight: 500;
+  }
+  .save-btn:hover { background: var(--accent); }
+  #ed-title { font-size: 24px; font-weight: 650; letter-spacing: -0.02em; }
+  .meta { display: flex; gap: 18px; margin: 8px 0 4px; color: var(--muted); font-size: 14px; }
+  .meta input { font-size: 14px; color: var(--muted); }
   .meta input:focus { color: var(--ink); }
   #ed-date { width: 9.5em; }
   #ed-notes {
-    min-height: 50vh; resize: vertical; padding: 12px 2px; margin-top: 12px;
+    min-height: 55vh; resize: vertical; padding: 14px 0; margin-top: 14px;
     border-top: 1px solid var(--line); line-height: 1.7;
   }
-  .bar { display: flex; gap: 6px; align-items: center; margin-bottom: 24px; }
-  .bar .spacer { flex: 1; }
-  footer { margin-top: 40px; display: flex; gap: 6px; justify-content: center; }
-  footer button { font-size: 13px; }
 
+  @media (max-width: 720px) {
+    #app { flex-direction: column; }
+    aside { width: 100%; height: auto; position: static; max-height: 45vh; }
+    .wrap { padding: 28px 20px 64px; }
+    #empty { padding-top: 10vh; }
+  }
   @media print {
-    header, .bar, footer, #search { display: none !important; }
+    aside, .bar { display: none !important; }
     #ed-notes { border: 0; min-height: 0; }
   }
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <h1>Meeting Minutes</h1>
-    <button class="btn" id="new">+ New</button>
-  </header>
-
-  <section id="list-view">
+<div id="app">
+  <aside>
+    <div class="side-head">
+      <h1>Meeting Minutes</h1>
+      <button class="new-btn" id="new">+ New</button>
+    </div>
     <input id="search" type="search" placeholder="Search…" autocomplete="off">
-    <div id="list"></div>
-  </section>
-
-  <section id="editor">
-    <div class="bar">
-      <button class="ghost" id="back">&larr; Back</button>
-      <span class="spacer"></span>
-      <button class="ghost danger" id="delete">Delete</button>
-      <button class="btn" id="save">Save</button>
+    <nav id="list"></nav>
+    <div class="side-foot">
+      <button class="ghost" id="export">Export</button>
+      <button class="ghost" id="import">Import</button>
+      <input id="import-file" type="file" accept=".json" hidden>
     </div>
-    <input id="ed-title" placeholder="Meeting title">
-    <div class="meta">
-      <input id="ed-date" type="date">
-      <input id="ed-attendees" placeholder="Attendees (comma-separated)">
-    </div>
-    <textarea id="ed-notes" placeholder="Notes…"></textarea>
-  </section>
+  </aside>
 
-  <footer>
-    <button class="ghost" id="export">Export</button>
-    <button class="ghost" id="import">Import</button>
-    <input id="import-file" type="file" accept=".json" hidden>
-  </footer>
-</main>
+  <main>
+    <div class="wrap">
+      <p id="empty">Select a meeting on the left, or create a new one.</p>
+      <section id="editor">
+        <div class="bar">
+          <button class="ghost danger" id="delete">Delete</button>
+          <button class="save-btn" id="save">Save</button>
+        </div>
+        <input id="ed-title" placeholder="Meeting title">
+        <div class="meta">
+          <input id="ed-date" type="date">
+          <input id="ed-attendees" placeholder="Attendees (comma-separated)">
+        </div>
+        <textarea id="ed-notes" placeholder="Notes…"></textarea>
+      </section>
+    </div>
+  </main>
+</div>
 
 <script>
 const KEY = 'meeting-minutes';
 const $ = (id) => document.getElementById(id);
+
+const SEED = [
+  {
+    id: 'seed-1', date: '2026-08-11', title: 'Weekly team sync',
+    attendees: 'Ondra, Petra, Marek',
+    notes: 'Agenda\n- Website v2 progress\n- Open client pilots\n\nNotes\n- Three.js version of the web deployed for review; decision on final version next week.\n- Invoice extraction pilot at Novák s.r.o. running for 2 weeks, error rate down to 3 %.\n\nAction items\n- Ondra: collect feedback on website 2 by Friday\n- Petra: prepare pilot summary report\n- Marek: draft August newsletter',
+  },
+  {
+    id: 'seed-2', date: '2026-08-05', title: 'Client: AI assistant pilot kickoff',
+    attendees: 'Ondra, Jana Dvořáková (client)',
+    notes: 'Scope\n- Internal assistant answering HR and IT questions from company handbook.\n\nAgreed\n- 4-week pilot, 15 users, weekly check-in every Tuesday.\n- Success metric: 60 % of questions answered without human escalation.\n\nAction items\n- Client sends handbook documents by Aug 8\n- We deliver first prototype by Aug 15',
+  },
+  {
+    id: 'seed-3', date: '2026-07-29', title: 'Marketing — web launch plan',
+    attendees: 'Ondra, Marek',
+    notes: 'Decisions\n- Launch new website together with LinkedIn campaign.\n- Case study page postponed until first pilot finishes.\n\nAction items\n- Marek: 3 LinkedIn post drafts by Aug 4\n- Ondra: finalize domain and DNS setup',
+  },
+  {
+    id: 'seed-4', date: '2026-07-21', title: 'Q3 planning',
+    attendees: 'Ondra, Petra, Marek',
+    notes: 'Goals for Q3\n1. Two paying pilot projects\n2. New website live\n3. First workshop for SMB owners in Vyškov\n\nRisks\n- Summer holidays slow client responses — plan buffer into pilots.\n\nNext review: end of September.',
+  },
+];
+
 let items = load();
 let openId = null;
 
 function load() {
-  try { return JSON.parse(localStorage.getItem(KEY)) || []; }
+  const raw = localStorage.getItem(KEY);
+  if (raw === null) {
+    localStorage.setItem(KEY, JSON.stringify(SEED));
+    return [...SEED];
+  }
+  try { return JSON.parse(raw) || []; }
   catch { return []; }
 }
 function persist() { localStorage.setItem(KEY, JSON.stringify(items)); }
@@ -131,30 +186,17 @@ function render() {
   const shown = items
     .filter(it => !q || (it.title + ' ' + it.attendees + ' ' + it.notes).toLowerCase().includes(q))
     .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-  $('list').innerHTML = '';
-  if (!shown.length) {
-    const p = document.createElement('p');
-    p.className = 'empty';
-    p.textContent = items.length ? 'No results.' : 'No meetings yet. Click “+ New”.';
-    $('list').append(p);
-    return;
-  }
+  const list = $('list');
+  list.innerHTML = '';
   for (const it of shown) {
     const b = document.createElement('button');
-    b.className = 'item';
-    const d = document.createElement('span'); d.className = 'd'; d.textContent = fmtDate(it.date);
-    const t = document.createElement('span'); t.className = 't'; t.textContent = it.title || 'Untitled';
-    const a = document.createElement('span'); a.className = 'a'; a.textContent = it.attendees;
-    b.append(d, t, a);
+    b.className = 'item' + (it.id === openId ? ' active' : '');
+    const t = document.createElement('div'); t.className = 't'; t.textContent = it.title || 'Untitled';
+    const d = document.createElement('div'); d.className = 'd'; d.textContent = fmtDate(it.date);
+    b.append(t, d);
     b.onclick = () => open(it.id);
-    $('list').append(b);
+    list.append(b);
   }
-}
-
-function show(view) {
-  $('list-view').style.display = view === 'list' ? '' : 'none';
-  $('editor').style.display = view === 'editor' ? 'block' : 'none';
-  if (view === 'list') { openId = null; render(); }
 }
 
 function open(id) {
@@ -165,7 +207,16 @@ function open(id) {
   $('ed-date').value = it.date;
   $('ed-attendees').value = it.attendees;
   $('ed-notes').value = it.notes;
-  show('editor');
+  $('empty').style.display = 'none';
+  $('editor').style.display = 'block';
+  render();
+}
+
+function closeEditor() {
+  openId = null;
+  $('editor').style.display = 'none';
+  $('empty').style.display = 'block';
+  render();
 }
 
 $('new').onclick = () => {
@@ -188,16 +239,14 @@ $('save').onclick = () => {
   it.attendees = $('ed-attendees').value.trim();
   it.notes = $('ed-notes').value;
   persist();
-  show('list');
+  render();
 };
-
-$('back').onclick = () => show('list');
 
 $('delete').onclick = () => {
   if (!confirm('Delete this meeting?')) return;
   items = items.filter(x => x.id !== openId);
   persist();
-  show('list');
+  closeEditor();
 };
 
 $('search').oninput = render;
